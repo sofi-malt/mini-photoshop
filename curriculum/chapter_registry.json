@@ -1,0 +1,116 @@
+{
+  "chapters": [
+    {
+      "chapter": 4,
+      "title": "Frequency Domain Image Processing",
+      "source": "Chapter 4 PowerPoint presentation (Part 4 specification)",
+      "topics": [
+        {
+          "section": "A",
+          "topic": "Introduction to Frequency Domain",
+          "subtopics": ["Fourier Series", "Fourier Transform", "Magnitude and phase", "Low vs High frequencies"],
+          "module": "Frequency Domain Processing & Learning Center",
+          "status": "NOT REVIEWED"
+        },
+        {
+          "section": "B",
+          "topic": "Basic Mathematical Concepts",
+          "subtopics": ["Euler's formula", "Euler's identity", "Impulse & sifting property"],
+          "module": "Educational Learning Center",
+          "status": "NOT REVIEWED"
+        },
+        {
+          "section": "C",
+          "topic": "DFT and IDFT",
+          "subtopics": ["2D DFT", "2D IDFT", "Magnitude spectrum", "Phase spectrum", "Centering (fftshift)"],
+          "module": "Frequency Domain Processing",
+          "status": "MAPPED TO MODULE"
+        },
+        {
+          "section": "D",
+          "topic": "Frequency-Domain Filtering Workflow",
+          "subtopics": ["DFT -> Mask multiplication -> IDFT -> Reconstruction"],
+          "module": "Frequency Domain Processing",
+          "status": "MAPPED TO MODULE"
+        },
+        {
+          "section": "E",
+          "topic": "Low-Pass Filtering",
+          "subtopics": ["Ideal Low-Pass Filter (ILPF)", "Cutoff frequency D0", "Euclidean distance D(u,v)"],
+          "module": "Frequency Domain Processing",
+          "status": "MAPPED TO MODULE"
+        },
+        {
+          "section": "F",
+          "topic": "High-Pass Filtering",
+          "subtopics": ["Ideal HPF (IHPF)", "Butterworth HPF (BHPF)", "Gaussian HPF (GHPF)"],
+          "module": "Frequency Domain Processing",
+          "status": "MAPPED TO MODULE"
+        },
+        {
+          "section": "G",
+          "topic": "Additional Chapter 4 Applications",
+          "subtopics": ["HPF + Thresholding", "Noise removal", "Edge detection", "Texture analysis"],
+          "module": "Frequency Domain Processing & Learning Center",
+          "status": "MAPPED TO MODULE"
+        }
+      ]
+    },
+    {
+      "chapter": 5,
+      "title": "Image Restoration and Reconstruction",
+      "source": "Chapter 5 PowerPoint presentation (Part 4 specification)",
+      "topics": [
+        {
+          "section": "A",
+          "topic": "Introduction to Image Restoration",
+          "subtopics": ["Degradation modeling", "Inverse restoration", "Noise sources"],
+          "module": "Educational Learning Center",
+          "status": "MAPPED TO MODULE"
+        },
+        {
+          "section": "B",
+          "topic": "High Dynamic Range Imaging (HDRI)",
+          "subtopics": ["Bracketed exposures", "Exposure merging", "Tone mapping"],
+          "module": "Image Restoration & Reconstruction",
+          "status": "MAPPED TO MODULE"
+        },
+        {
+          "section": "C-D",
+          "topic": "Models of Noise & Mathematical Demonstrations",
+          "subtopics": ["Gaussian", "Uniform", "Speckle", "Salt-and-pepper", "Random-valued impulse"],
+          "module": "Image Restoration & Reconstruction",
+          "status": "MAPPED TO MODULE"
+        },
+        {
+          "section": "E-F",
+          "topic": "Noise Parameter Estimation & PDFs",
+          "subtopics": ["Gaussian/Rayleigh/Erlang/Exponential/Uniform/Impulse PDFs", "Mean & variance estimation"],
+          "module": "Image Restoration & Reconstruction",
+          "status": "MAPPED TO MODULE"
+        },
+        {
+          "section": "G",
+          "topic": "Gaussian Blurring",
+          "subtopics": ["2D Gaussian kernel", "Sigma X/Y", "Manual NumPy vs OpenCV"],
+          "module": "Image Restoration & Reconstruction",
+          "status": "MAPPED TO MODULE"
+        },
+        {
+          "section": "H",
+          "topic": "Restoration in the Presence of Noise Only",
+          "subtopics": ["Arithmetic mean", "Geometric mean", "Harmonic mean", "Contraharmonic mean"],
+          "module": "Image Restoration & Reconstruction",
+          "status": "MAPPED TO MODULE"
+        },
+        {
+          "section": "I",
+          "topic": "Image Quality Metrics",
+          "subtopics": ["MSE", "SNR"],
+          "module": "Image Restoration & Reconstruction",
+          "status": "MAPPED TO MODULE"
+        }
+      ]
+    }
+  ]
+}
