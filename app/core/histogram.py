@@ -106,6 +106,11 @@ def equalize_histogram(image):
             ycrcb, cv2.COLOR_YCrCb2BGR
         )
 
+    if image.ndim == 3 and image.shape[2] == 4:
+        alpha = image[:, :, 3:4]
+        bgr = equalize_histogram(image[:, :, :3])
+        return np.concatenate([bgr, alpha], axis=2)
+
     raise ValueError("Unsupported image format.")
 
 

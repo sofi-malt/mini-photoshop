@@ -45,8 +45,12 @@ def add_salt_and_pepper_noise(image, p=0.02, q=0.02, seed=None):
     rng = np.random.default_rng(seed)
     noisy = image.copy()
     probs = rng.random(image.shape[:2])
-    noisy[probs < p] = 255
-    noisy[(probs >= p) & (probs < p + q)] = 0
+    if noisy.ndim == 3 and noisy.shape[2] == 4:
+        noisy[probs < p, :3] = 255
+        noisy[(probs >= p) & (probs < p + q), :3] = 0
+    else:
+        noisy[probs < p] = 255
+        noisy[(probs >= p) & (probs < p + q)] = 0
     return noisy
 
 
@@ -59,8 +63,12 @@ def add_random_valued_impulse_noise(image, prob=0.05, seed=None):
     rng = np.random.default_rng(seed)
     noisy = image.copy()
     mask = rng.random(image.shape[:2]) < prob
-    random_vals = rng.integers(0, 256, size=image.shape, dtype=np.uint8)
-    noisy[mask] = random_vals[mask]
+    if noisy.ndim == 3 and noisy.shape[2] == 4:
+        random_vals = rng.integers(0, 256, size=(*image.shape[:2], 3), dtype=np.uint8)
+        noisy[mask, :3] = random_vals[mask]
+    else:
+        random_vals = rng.integers(0, 256, size=image.shape, dtype=np.uint8)
+        noisy[mask] = random_vals[mask]
     return noisy
 
 

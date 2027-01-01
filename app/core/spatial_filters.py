@@ -106,8 +106,12 @@ def add_salt_and_pepper_noise(
     noisy = image.copy()
     probs = rng.random(image.shape[:2])
 
-    noisy[probs < salt_prob] = 255
-    noisy[(probs >= salt_prob) & (probs < salt_prob + pepper_prob)] = 0
+    if noisy.ndim == 3 and noisy.shape[2] == 4:
+        noisy[probs < salt_prob, :3] = 255
+        noisy[(probs >= salt_prob) & (probs < salt_prob + pepper_prob), :3] = 0
+    else:
+        noisy[probs < salt_prob] = 255
+        noisy[(probs >= salt_prob) & (probs < salt_prob + pepper_prob)] = 0
 
     return noisy
 

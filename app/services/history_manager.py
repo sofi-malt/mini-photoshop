@@ -8,6 +8,7 @@ class HistoryEntry:
     operation: str
     parameters: Dict[str, Any] = field(default_factory=dict)
     image: Optional[np.ndarray] = None
+    layers_snapshot: Any = None
 
 
 class HistoryManager:
@@ -18,7 +19,7 @@ class HistoryManager:
         self._entries: List[HistoryEntry] = []
         self._index: int = -1
 
-    def set_original(self, image: np.ndarray) -> None:
+    def set_original(self, image: np.ndarray, layers_snapshot: Any = None) -> None:
         if image is None:
             raise ValueError("Original image cannot be None.")
         self._original = image.copy()
@@ -27,6 +28,7 @@ class HistoryManager:
                 operation="Original Image",
                 parameters={},
                 image=image.copy(),
+                layers_snapshot=layers_snapshot,
             )
         ]
         self._index = 0
@@ -36,6 +38,7 @@ class HistoryManager:
         operation: str,
         image: np.ndarray,
         parameters: Optional[Dict[str, Any]] = None,
+        layers_snapshot: Any = None,
     ) -> None:
         if self._original is None:
             raise ValueError("Set original image before pushing history.")
@@ -51,6 +54,7 @@ class HistoryManager:
                 operation=operation,
                 parameters=dict(parameters or {}),
                 image=image.copy(),
+                layers_snapshot=layers_snapshot,
             )
         )
         self._index = len(self._entries) - 1
@@ -83,6 +87,12 @@ class HistoryManager:
         if self._original is None:
             raise ValueError("No original image set.")
         return self.restore_step(0)
+
+    @property
+    def current_layers_snapshot(self) -> Any:
+        if self._index < 0:
+            return None
+        return self._entries[self._index].layers_snapshot
 
     @property
     def current_image(self) -> Optional[np.ndarray]:

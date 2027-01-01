@@ -98,3 +98,13 @@ def apply_frequency_filter(image, filter_mask):
     filtered_shift = f_shift * filter_mask
     reconstructed = idft2d(filtered_shift, shifted=True)
     return np.clip(np.round(reconstructed), 0, 255).astype(np.uint8)
+
+
+def highpass_with_threshold(image, cutoff=50, order=4, threshold=127):
+    """Apply Butterworth High-Pass Filter (default order=4, D0=50) + thresholding."""
+    mask = butterworth_highpass_filter(image.shape, cutoff=cutoff, order=order)
+    hp_image = apply_frequency_filter(image, mask)
+    _, thresh_image = cv2.threshold(
+        hp_image, int(threshold), 255, cv2.THRESH_BINARY
+    )
+    return hp_image, thresh_image

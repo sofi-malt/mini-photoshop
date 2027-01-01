@@ -41,3 +41,11 @@ class TestFrequencyDomain:
     def test_invalid_cutoff(self):
         with pytest.raises(ValueError):
             fd.ideal_lowpass_filter((10, 10), cutoff=0)
+
+    def test_highpass_with_threshold(self):
+        img = np.zeros((32, 32), dtype=np.uint8)
+        img[8:24, 8:24] = 200
+        hp, th = fd.highpass_with_threshold(img, cutoff=50, order=4, threshold=100)
+        assert hp.shape == img.shape
+        assert th.shape == img.shape
+        assert set(np.unique(th)).issubset({0, 255})

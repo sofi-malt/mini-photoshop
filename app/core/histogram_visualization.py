@@ -26,7 +26,7 @@ def plot_histogram(image, title="Image Histogram", save_path=None):
         ax.set_ylabel("Frequency")
         ax.grid(True, alpha=0.3)
 
-    elif image.ndim == 3 and image.shape[2] == 3:
+    elif image.ndim == 3 and image.shape[2] in (3, 4):
         fig, ax = plt.subplots(figsize=(9, 5))
 
         for channel, name in enumerate(["Blue", "Green", "Red"]):
