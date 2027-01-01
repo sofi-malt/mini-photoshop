@@ -57,6 +57,7 @@ app = FastAPI(
     title="Mini Photo Shop API",
     version="1.0.0",
     description="Cross-Platform Computer Vision Learning & Image Processing API",
+    redirect_slashes=False,
 )
 
 app.add_middleware(

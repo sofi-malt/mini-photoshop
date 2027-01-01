@@ -3,13 +3,8 @@
   "functions": {
     "api/index.py": {
       "maxDuration": 30,
+      "includeFiles": "{app/core/**,curriculum/**}",
       "excludeFiles": "{dist/**,dist_onefile/**,dist_new/**,build/**,build_onefile/**,venv/**,.venv/**,exports/**,app/ui/**,app/main.py,app/services/**,app/utils/**,app/core/histogram_visualization.py,*.spec,*.jpg,*.png,__pycache__/**,**/__pycache__/**}"
     }
-  },
-  "rewrites": [
-    {
-      "source": "/api/(.*)",
-      "destination": "/api/index.py"
-    }
-  ]
+  }
 }
