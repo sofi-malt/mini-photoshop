@@ -7,7 +7,7 @@
 (() => {
   "use strict";
 
-  const MAX_UPLOAD_DIM = 1600;
+  const MAX_UPLOAD_DIM = 1400;
   const MAX_HISTORY = 25;
 
   const PRESETS = [
@@ -222,6 +222,7 @@
   function resetAdjustState() {
     state.adjustState = { ...DEFAULT_ADJUST };
     state.adjustBaseUrl = null;
+    state.adjustSeq += 1;
     if (state.adjustTimer) {
       clearTimeout(state.adjustTimer);
       state.adjustTimer = null;
@@ -269,12 +270,20 @@
     if (!opts.silent) setBusy(true, `Running ${label}…`);
 
     try {
-      const res = await apiJson("/studio-api/process", {
+      const payload = {
         image: sourceUrl,
-        original_image: state.originalUrl,
         operation,
         params,
-      });
+      };
+      // Avoid exceeding Vercel's 4.5 MB request payload limit by skipping original_image on previews or large photos.
+      if (
+        !opts.previewOnly &&
+        state.originalUrl &&
+        sourceUrl.length + state.originalUrl.length < 3_400_000
+      ) {
+        payload.original_image = state.originalUrl;
+      }
+      const res = await apiJson("/studio-api/process", payload);
 
       const imgObj = await loadHtmlImage(res.image);
       const elapsed = Math.round(performance.now() - t0);
@@ -494,13 +503,13 @@
         c.getContext("2d").drawImage(rawImg, 0, 0);
         finalUrl = c.toDataURL("image/png");
       }
-      // Also guard payload size for Vercel's 4.5MB limit
-      if (finalUrl.length > 3_400_000) {
+      // Also guard payload size for Vercel's 4.5MB limit (leaving room when original_image is also sent)
+      if (finalUrl.length > 1_700_000) {
         const c = document.createElement("canvas");
         c.width = rawImg.width > MAX_UPLOAD_DIM ? Math.round(rawImg.width * (MAX_UPLOAD_DIM / largest)) : rawImg.width;
         c.height = rawImg.height > MAX_UPLOAD_DIM ? Math.round(rawImg.height * (MAX_UPLOAD_DIM / largest)) : rawImg.height;
         c.getContext("2d").drawImage(rawImg, 0, 0, c.width, c.height);
-        finalUrl = c.toDataURL("image/jpeg", 0.9);
+        finalUrl = c.toDataURL("image/jpeg", 0.88);
         toast("Compressed transport copy to stay under serverless upload limit.", "info");
       }
       await setInitialImage(finalUrl, file.size, file.name);
@@ -1653,13 +1662,14 @@
       openLearningLab();
       return;
     }
-    if (state.activeModule === "adjust" && mod !== "adjust" && isAdjustDirty()) {
+    if (state.activeModule === "adjust" && mod !== "adjust" && isAdjustDirty() && !state.isBusy) {
       // Revert uncommitted live preview when leaving Adjust so history stays clean
       if (state.adjustBaseUrl) {
-        loadHtmlImage(state.adjustBaseUrl).then((obj) => {
-          state.currentUrl = state.adjustBaseUrl;
+        const base = state.adjustBaseUrl;
+        resetAdjustState();
+        loadHtmlImage(base).then((obj) => {
+          state.currentUrl = base;
           state.currImageObj = obj;
-          resetAdjustState();
           renderCanvas();
         });
       } else {

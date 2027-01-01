@@ -447,12 +447,15 @@ def _run_operation(img: np.ndarray, op: str, p: Dict[str, Any]) -> tuple[np.ndar
         raw_kernel = p.get("kernel") or [[0, -1, 0], [-1, 5, -1], [0, -1, 0]]
         kernel = np.asarray(raw_kernel, dtype=np.float32)
         border = str(p.get("border", "replicate"))
+        alpha = img[:, :, 3:4] if _has_alpha(img) else None
+        base = img[:, :, :3] if alpha is not None else img
         if op == "custom_correlation":
-            raw_res = spatial_filters.correlation(img, kernel, border=border)
+            raw_res = spatial_filters.correlation(base, kernel, border=border)
         else:
-            raw_res = spatial_filters.convolution(img, kernel, border=border)
+            raw_res = spatial_filters.convolution(base, kernel, border=border)
             meta["rotated_kernel"] = np.flip(kernel, axis=(0, 1)).tolist()
-        result = np.clip(np.round(raw_res), 0, 255).astype(np.uint8)
+        clipped = np.clip(np.round(raw_res), 0, 255).astype(np.uint8)
+        result = np.concatenate([clipped, alpha], axis=2) if alpha is not None else clipped
 
     # --- Detail & Cleanup ---
     elif op == "unsharp_mask":

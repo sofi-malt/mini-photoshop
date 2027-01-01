@@ -41,7 +41,7 @@ def reduce_sampling(image, factor=2):
 
 
 def quantize_image(image, levels=4):
-    """Reduce the number of intensity levels."""
+    """Reduce the number of intensity levels (preserves alpha on BGRA)."""
 
     if image is None:
         raise ValueError("No image provided.")
@@ -49,12 +49,14 @@ def quantize_image(image, levels=4):
     if levels < 2 or levels > 256:
         raise ValueError("Levels must be between 2 and 256.")
 
-    image_float = image.astype(np.float32)
-
     step = 255 / (levels - 1)
+    if image.ndim == 3 and image.shape[2] == 4:
+        base = image[:, :, :3].astype(np.float32)
+        result = np.clip(np.round(base / step) * step, 0, 255).astype(np.uint8)
+        return np.concatenate([result, image[:, :, 3:4]], axis=2)
 
+    image_float = image.astype(np.float32)
     result = np.round(image_float / step) * step
-
     return np.clip(result, 0, 255).astype(np.uint8)
 
 

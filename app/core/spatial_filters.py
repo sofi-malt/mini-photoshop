@@ -117,7 +117,7 @@ def add_salt_and_pepper_noise(
 
 
 def sharpen_image(image, strength=1.0):
-    """Sharpen an image using a Laplacian-based sharpening kernel."""
+    """Sharpen an image using a Laplacian-based sharpening kernel (preserves alpha on BGRA)."""
 
     if image is None:
         raise ValueError("No image provided.")
@@ -133,6 +133,12 @@ def sharpen_image(image, strength=1.0):
         ],
         dtype=np.float32,
     )
+    if image.ndim == 3 and image.shape[2] == 4:
+        base = image[:, :, :3].astype(np.float32)
+        laplacian = cv2.filter2D(base, cv2.CV_32F, kernel)
+        sharpened = np.clip(base + float(strength) * laplacian, 0, 255).astype(np.uint8)
+        return np.concatenate([sharpened, image[:, :, 3:4]], axis=2)
+
     laplacian = cv2.filter2D(image.astype(np.float32), cv2.CV_32F, kernel)
     sharpened = image.astype(np.float32) + float(strength) * laplacian
     return np.clip(sharpened, 0, 255).astype(np.uint8)

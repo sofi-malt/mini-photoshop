@@ -41,6 +41,10 @@ def adjust_brightness(image, value=0):
     if not -255 <= value <= 255:
         raise ValueError("Brightness value must be between -255 and 255.")
 
+    if image.ndim == 3 and image.shape[2] == 4:
+        bgr = np.clip(image[:, :, :3].astype(np.int16) + int(value), 0, 255).astype(np.uint8)
+        return np.concatenate([bgr, image[:, :, 3:4]], axis=2)
+
     result = image.astype(np.int16) + int(value)
     return np.clip(result, 0, 255).astype(np.uint8)
 
@@ -53,6 +57,10 @@ def adjust_contrast(image, factor=1.0):
 
     if factor < 0.0:
         raise ValueError("Contrast factor must be non-negative.")
+
+    if image.ndim == 3 and image.shape[2] == 4:
+        bgr = np.clip(128.0 + float(factor) * (image[:, :, :3].astype(np.float32) - 128.0), 0, 255).astype(np.uint8)
+        return np.concatenate([bgr, image[:, :, 3:4]], axis=2)
 
     result = 128.0 + float(factor) * (image.astype(np.float32) - 128.0)
     return np.clip(result, 0, 255).astype(np.uint8)
