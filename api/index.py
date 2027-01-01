@@ -16,10 +16,11 @@ from typing import Any, Dict, List, Optional
 
 import cv2
 import numpy as np
-from fastapi import FastAPI, HTTPException
+from fastapi import APIRouter, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from pydantic import BaseModel, Field
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -633,11 +634,13 @@ def _run_operation(img: np.ndarray, op: str, p: Dict[str, Any]) -> tuple[np.ndar
 
 
 # ---------------------------------------------------------------------------
-# Routes
+# Routes (mounted under both /api and /studio-api for Vercel compatibility)
 # ---------------------------------------------------------------------------
 
+api_router = APIRouter()
 
-@app.get("/api/health")
+
+@api_router.get("/health")
 def health() -> Dict[str, Any]:
     return {
         "status": "ok",
@@ -649,14 +652,14 @@ def health() -> Dict[str, Any]:
     }
 
 
-@app.get("/api/curriculum")
+@api_router.get("/curriculum")
 def get_curriculum() -> Dict[str, Any]:
     if CURRICULUM_PATH.is_file():
         return json.loads(CURRICULUM_PATH.read_text(encoding="utf-8"))
     return {"chapters": []}
 
 
-@app.post("/api/properties")
+@api_router.post("/properties")
 def analyze_image(payload: ImagePayload) -> Dict[str, Any]:
     img = _decode_image(payload.image)
     props = image_properties.get_image_properties(img)
@@ -672,7 +675,7 @@ def analyze_image(payload: ImagePayload) -> Dict[str, Any]:
     }
 
 
-@app.post("/api/process")
+@api_router.post("/process")
 def process_image(req: ProcessRequest) -> Dict[str, Any]:
     img = _decode_image(req.image)
     try:
@@ -715,7 +718,7 @@ def process_image(req: ProcessRequest) -> Dict[str, Any]:
     }
 
 
-@app.post("/api/metrics")
+@api_router.post("/metrics")
 def compute_metrics(req: MetricsRequest) -> Dict[str, Any]:
     orig = _decode_image(req.original)
     proc = _decode_image(req.processed)
@@ -732,7 +735,7 @@ def compute_metrics(req: MetricsRequest) -> Dict[str, Any]:
     }
 
 
-@app.post("/api/export")
+@api_router.post("/export")
 def export_image(req: ExportRequest) -> Dict[str, Any]:
     img = _decode_image(req.image)
     if req.width and req.height:
@@ -747,6 +750,19 @@ def export_image(req: ExportRequest) -> Dict[str, Any]:
         "width": int(img.shape[1]),
         "height": int(img.shape[0]),
     }
+
+
+app.include_router(api_router, prefix="/api")
+app.include_router(api_router, prefix="/studio-api")
+
+
+@app.exception_handler(StarletteHTTPException)
+async def http_exception_handler(request: Request, exc: StarletteHTTPException) -> JSONResponse:
+    body: Dict[str, Any] = {"detail": exc.detail}
+    if exc.status_code == 404:
+        body["path"] = request.url.path
+        body["method"] = request.method
+    return JSONResponse(status_code=exc.status_code, content=body)
 
 
 # Serve static frontend locally and as a fallback on Vercel.

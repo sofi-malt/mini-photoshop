@@ -252,7 +252,7 @@
 
   async function refreshAnalysis(dataUrl) {
     try {
-      const res = await apiJson("/api/properties", { image: dataUrl });
+      const res = await apiJson("/studio-api/properties", { image: dataUrl });
       state.properties = res.properties;
       state.histogram = res.histogram;
       renderProperties();
@@ -269,7 +269,7 @@
     if (!opts.silent) setBusy(true, `Running ${label}…`);
 
     try {
-      const res = await apiJson("/api/process", {
+      const res = await apiJson("/studio-api/process", {
         image: sourceUrl,
         original_image: state.originalUrl,
         operation,
@@ -1695,7 +1695,7 @@
     });
     if (!state.curriculum) {
       try {
-        state.curriculum = await apiJson("/api/curriculum", null, "GET");
+        state.curriculum = await apiJson("/studio-api/curriculum", null, "GET");
       } catch {
         state.curriculum = { chapters: [] };
       }
@@ -1835,7 +1835,7 @@
     if (fmt === "bmp") {
       setBusy(true, "Encoding BMP…");
       try {
-        const res = await apiJson("/api/export", { image: state.currentUrl, format: "bmp", width: w, height: h });
+        const res = await apiJson("/studio-api/export", { image: state.currentUrl, format: "bmp", width: w, height: h });
         downloadUrl = res.image;
       } catch (err) {
         setBusy(false);
